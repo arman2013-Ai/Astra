@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d1c">
+<title>ASTRA AI</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:dark;--bg:#080d1c;--panel:#111a30;--line:#26385c;--cyan:#64e8ff;--violet:#9b7bff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#182b52 0%,var(--bg) 58%);color:#edf4ff;font:16px system-ui,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 34px}.top{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#3bdff8,#8b64ff);color:#071020;font-weight:900;font-size:22px;box-shadow:0 0 28px #5adfff66}
+h1{font-size:25px;margin:0;letter-spacing:3px}.sub{color:#9eacc9;font-size:12px}.status{margin-left:auto;border:1px solid #31526c;color:#8ef3cf;border-radius:30px;padding:6px 10px;font-size:11px}
+.hero{text-align:center;padding:38px 10px 24px}.orb{width:142px;height:142px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b6faff,#4b8bff 36%,#6c42d5 68%,#11152d 72%);box-shadow:0 0 25px #50dfff77,0 0 75px #7655ff55;display:grid;place-items:center;font-size:38px}
+.hero h2{margin:0 0 6px;font-size:23px}.hero p{margin:0;color:#9eacc9;font-size:13px}
+.panel{background:#111a30cc;border:1px solid var(--line);border-radius:18px;padding:14px;margin:14px 0}
+.chat{height:230px;overflow:auto;display:flex;flex-direction:column;gap:10px}.bubble{padding:10px 13px;border-radius:14px;max-width:88%;line-height:1.45;font-size:14px}.bot{background:#1b2a48;align-self:flex-start}.user{background:#3c4b8d;align-self:flex-end}
+.controls{display:flex;gap:8px}.controls input{min-width:0;flex:1;background:#0b1325;border:1px solid #33476b;color:white;border-radius:12px;padding:13px;font-size:14px}.btn{border:0;border-radius:12px;padding:12px 14px;background:linear-gradient(135deg,#45dff2,#8b70ff);color:#061020;font-weight:700}.btn.secondary{background:#253451;color:#eaf4ff}.mic{width:100%;margin-top:10px}.note{color:#9eacc9;font-size:11px;line-height:1.5}.quick{display:flex;gap:8px;flex-wrap:wrap}.quick button{background:#172541;color:#dceaff;border:1px solid #30456b;border-radius:20px;padding:8px 11px;font-size:12px}
+footer{text-align:center;color:#7585a6;font-size:11px;margin-top:22px}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="logo">A</div><div><h1>ASTRA</h1><div class="sub">PERSONAL AI • ENGLISH + HINDI</div></div><div class="status" id="status">DEMO MODE</div></header>
+<section class="hero"><div class="orb">✦</div><h2>Your assistant is ready</h2><p>Voice interface prototype · Male speech preference</p></section>
+<section class="panel"><div class="chat" id="chat"><div class="bubble bot">Hello! I’m ASTRA. नमस्ते! I’m your assistant interface. Connect an AI service to enable intelligent answers.</div></div>
+<div class="controls"><input id="message" placeholder="Message ASTRA… / ASTRA से बात करें" autocomplete="off"><button class="btn" id="send">Send</button></div>
+<button class="btn secondary mic" id="mic">🎙 Speak / बोलें</button></section>
+<section class="panel"><b>Quick actions</b><div class="quick" style="margin-top:12px"><button data-msg="Help me understand a document">Read a document</button><button data-msg="Help me organise my tasks">My tasks</button><button data-msg="Explain how official forms work safely">Form guidance</button></div></section>
+<section class="panel"><b>Privacy and safety</b><p class="note">This starter is a user-interface demo, not a connected AI service. Do not enter PAN, Aadhaar, bank details, passwords, OTPs or other sensitive information. It cannot complete or submit government forms. Review official forms yourself and only submit through verified government websites.</p></section>
+<footer>ASTRA prototype · Runs in a modern mobile browser</footer>
+</main>
+<script>
+const chat=document.getElementById('chat'), input=document.getElementById('message'), statusEl=document.getElementById('status');
+function add(text,who){const d=document.createElement('div');d.className='bubble '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function send(text=input.value.trim()){if(!text)return;add(text,'user');input.value='';add('I’m currently in demo mode. To answer intelligently, ASTRA needs a secure AI backend. अभी मैं डेमो मोड में हूँ; असली AI जवाबों के लिए सुरक्षित AI कनेक्शन चाहिए।','bot')}
+document.getElementById('send').onclick=()=>send();input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>send(b.dataset.msg));
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById('mic').onclick=()=>{
+ if(!SpeechRecognition){add('Voice recognition is not supported in this browser. Try a current Chrome browser.','bot');return}
+ const r=new SpeechRecognition();r.lang='en-IN';r.interimResults=false;r.onstart=()=>statusEl.textContent='LISTENING';r.onend=()=>statusEl.textContent='DEMO MODE';r.onerror=()=>add('Microphone unavailable or permission denied.','bot');r.onresult=e=>{input.value=e.results[0][0].transcript;send()};r.start();
+};
+if('speechSynthesis' in window){/* Speech output can be added after selecting an available device voice. */}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
